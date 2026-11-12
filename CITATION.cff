@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the article below."
+title: "Control of the Hopf Bifurcation and Its Criticality in a Class of Second-Order Mechanical Systems: code"
+type: software
+license: MIT
+repository-code: "https://github.com/rogelioxpulido/hopf-criticality-control"
+authors:
+  - family-names: "Mata-González"
+    given-names: "María A."
+    affiliation: "Tecnológico Nacional de México/Instituto Tecnológico de Tijuana"
+    orcid: "https://orcid.org/0009-0000-0082-4403"
+  - family-names: "Cazarez-Castro"
+    given-names: "Nohe R."
+    affiliation: "Tecnológico Nacional de México/Instituto Tecnológico de Tijuana"
+    orcid: "https://orcid.org/0000-0001-6787-3947"
+  - family-names: "Pulido-Luna"
+    given-names: "Jesus R."
+    affiliation: "Centro de Investigación Científica y de Educación Superior de Ensenada (CICESE)"
+    orcid: "https://orcid.org/0000-0002-5141-9915"
+preferred-citation:
+  type: article
+  title: "Control of the Hopf Bifurcation and Its Criticality in a Class of Second-Order Mechanical Systems"
+  journal: "Mathematics"
+  year: 2026
+  authors:
+    - family-names: "Mata-González"
+      given-names: "María A."
+    - family-names: "Cazarez-Castro"
+      given-names: "Nohe R."
+    - family-names: "Pulido-Luna"
+      given-names: "Jesus R."

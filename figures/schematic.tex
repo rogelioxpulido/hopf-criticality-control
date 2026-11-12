@@ -1,0 +1,43 @@
+%##################################
+% Schematic of the mass-spring system
+% with linear and cubic viscous damping
+%##################################
+
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[sc]{mathpazo}
+\usetikzlibrary{decorations.pathmorphing,patterns,arrows.meta}
+
+\begin{document}
+\begin{tikzpicture}[
+    line width=0.6pt,
+    spring/.style={decorate,decoration={zigzag,pre length=0.35cm,post length=0.35cm,segment length=5pt,amplitude=4pt}},
+    hatch/.style={pattern=north east lines,draw=none},
+    arrow/.style={-{Stealth[length=5pt]}}]
+
+  % Wall and ground
+  \fill[hatch] (-0.25,-0.25) rectangle (0,2.4);
+  \draw (0,-0.25) -- (0,2.4);
+  \fill[hatch] (0,-0.25) rectangle (6.4,-0.5);
+  \draw (0,-0.25) -- (6.4,-0.25);
+
+  % Mass
+  \draw (3.2,-0.25) rectangle node {$m$} (4.6,1.95);
+
+  % Spring
+  \draw[spring] (0,1.6) -- node[above=4pt] {$k$} (3.2,1.6);
+
+  % Damper
+  \draw (0,0.35) -- (1.3,0.35);
+  \draw (1.3,0.1) -- (1.3,0.6);
+  \draw (1.1,0.05) -- (2.0,0.05) (1.1,0.65) -- (2.0,0.65) (2.0,0.05) -- (2.0,0.65);
+  \draw (2.0,0.35) -- (3.2,0.35);
+  \node[above=2pt] at (1.55,0.65) {\small $c_1\dot{x}+c_3\dot{x}^3$};
+
+  % Actuator force
+  \draw[arrow] (4.6,0.85) -- node[above] {$F$} (5.6,0.85);
+
+  % Displacement from the rest position
+  \draw[dashed] (3.2,2.05) -- (3.2,2.4);
+  \draw[arrow] (3.2,2.25) -- node[above] {$x$} (4.0,2.25);
+\end{tikzpicture}
+\end{document}
