@@ -49,6 +49,9 @@ pdflatex schematic.tex
 pdftops -eps schematic.pdf schematic.eps
 ```
 
+## Acknowledgments
+This work was supported by SECIHTI (Mexico) through a postdoctoral fellowship (CVU 948577) at CICESE.
+
 ## Citation
 
 If you use this code, please cite the article above. The archived version of this repository is available at Zenodo, https://doi.org/10.5281/zenodo.24177693
