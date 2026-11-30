@@ -152,7 +152,93 @@ function simulate(μ, σ, u0, tf)
 end
 
 ##################################
-# 8. Figures
+# 8. Periodic orbits
+#
+# The periodic orbit of each panel where
+# Theorem 2(i) predicts one. Start on the
+# predicted orbit, (r_pred, 0). The stable orbit
+# is integrated forward. The unstable one is
+# integrated in reversed time, t -> -t, where
+# it is attracting, with the same amplitude.
+# Transient: ten radial time constants,
+# 10/(ω0 sin|μ|), one period at a time.
+# Convergence check: period by period with the
+# fine step DT_REC, until the amplitude changes
+# by less than TOL_A. Then one period is stored
+##################################
+
+const PERIOD      = 2π/ω0        # predicted period, s
+const DT_REC      = 1.0e-4       # s
+const TOL_A       = 1.0e-10      # m
+const MAX_PERIODS = 5000         # cap of the convergence check
+
+# Same system in reversed time
+closed_loop_reversed(u, p, t) = -closed_loop(u, p, t)
+
+# Theorem 2(i): side of μ = 0 where the orbit exists
+has_orbit(μ, σ) = Δ*κ*(σ - σstar)*μ > 0
+
+# Predicted amplitude (24), on the side where the orbit exists
+r_predicted(μ, σ) = sqrt(4*ω0*abs(μ)/abs(κ*(σ - σstar)))
+
+# Theorem 2(iii): the orbit is stable for κ(σ - σ*) < 0
+stable_orbit(σ) = κ*(σ - σstar) < 0
+
+# The origin is stable when α(μ) = -(ω0/2) sin(Δμ) < 0
+stable_equilibrium(μ) = Δ*μ > 0
+
+# Integrates one period with the fine step and returns its points
+function one_period!(ds)
+    x1 = Float64[]
+    x2 = Float64[]
+    for _ in 1:round(Int, PERIOD/DT_REC)
+        step!(ds, DT_REC, true)
+        u = current_state(ds)
+        push!(x1, u[1])
+        push!(x2, u[2])
+    end
+    return x1, x2
+end
+
+half_range(x) = (maximum(x) - minimum(x))/2
+
+# Periodic orbit of the panel, or nothing if the panel has none
+function periodic_orbit(μ, σ)
+    has_orbit(μ, σ) || return nothing
+
+    stable = stable_orbit(σ)
+    rule   = stable ? closed_loop : closed_loop_reversed
+    ds     = CoupledODEs(rule, SVector(r_predicted(μ, σ), 0.0), parameters(μ, σ);
+                         diffeq = DIFFEQ)
+
+    # Transient, one period at a time
+    for _ in 1:ceil(Int, 10/(ω0*sin(abs(μ)))/PERIOD)
+        step!(ds, PERIOD, true)
+    end
+
+    # Convergence check, period by period
+    x1, x2 = one_period!(ds)
+    A_old  = half_range(x1)
+    converged = false
+    for _ in 1:MAX_PERIODS
+        x1, x2 = one_period!(ds)
+        A_new  = half_range(x1)
+        if abs(A_new - A_old) < TOL_A
+            converged = true
+            break
+        end
+        A_old = A_new
+    end
+
+    # Close the curve for drawing
+    push!(x1, x1[1])
+    push!(x2, x2[1])
+
+    return (x1 = x1, x2 = x2, stable = stable, converged = converged)
+end
+
+##################################
+# 9. Figures
 #
 # Axes in mm and mm/s
 ##################################
@@ -209,16 +295,33 @@ function draw_panel!(axes, μ, σ, ics, tf)
         end
     end
 
+    # Periodic orbit, on top of the trajectories: solid if stable,
+    # dashed if unstable
+    orbit = periodic_orbit(μ, σ)
+    if orbit !== nothing
+        println("    periodic orbit: amplitude ", MM*half_range(orbit.x1), " mm, ",
+                orbit.stable ? "stable" : "unstable",
+                orbit.converged ? "" : "  NOT CONVERGED")
+        for ax in axes
+            lines!(ax, MM .* orbit.x1, MM .* orbit.x2;
+                   color = INK, linewidth = LINEWIDTH,
+                   linestyle = orbit.stable ? :solid : :dash)
+        end
+    end
+
+    # Equilibrium, drawn last: filled if stable, open if unstable
     for ax in axes
         scatter!(ax, [0.0], [0.0];
-                 color = INK, markersize = EQUILIBRIUM_MARKERSIZE)
+                 color = stable_equilibrium(μ) ? INK : :white,
+                 strokecolor = INK, strokewidth = 0.8,
+                 markersize = EQUILIBRIUM_MARKERSIZE + 1)
     end
 
     return nothing
 end
 
 ##################################
-# 9. Run and save
+# 10. Run and save
 ##################################
 
 const RESULTS = joinpath(@__DIR__, "..", "results")
@@ -249,7 +352,7 @@ for (i, s) in enumerate(SCENARIOS)
 end
 
 ##################################
-# 10. Overview (PNG)
+# 11. Overview (PNG)
 ##################################
 
 save(joinpath(RESULTS, "phase_overview.png"), OVERVIEW; px_per_unit = 4)
