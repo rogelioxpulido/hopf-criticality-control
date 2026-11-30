@@ -61,7 +61,7 @@ pdftops -eps schematic.pdf schematic.eps
 
 ## Citation
 
-If you use this code, please cite the article above. The archived versions of this repository are available at Zenodo, https://doi.org/10.5281/zenodo.24177692. Version 1.1.0 is the one used in the revised article.
+If you use this code, please cite the article above. The archived versions of this repository are available at Zenodo, https://doi.org/10.5281/zenodo.24177692. Version 1.1.1 is the one used in the revised article.
 
 ## License
 
